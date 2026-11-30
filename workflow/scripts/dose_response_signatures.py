@@ -58,7 +58,8 @@ for drug in (pbar:=tqdm.tqdm(pd.unique(data['treatmentid']))):
                     np.array(doses),
                     np.array(viabilities)
             )).T
-
+            if viability_curve.shape[0]<2:
+                continue
             viability_curve = np.vstack((BASE_POINT,viability_curve))
             
             sig = iis.sig(viability_curve ,3)
@@ -71,8 +72,8 @@ for drug in (pbar:=tqdm.tqdm(pd.unique(data['treatmentid']))):
             signatures['PANEL_CODE'].append(row['PANEL_CODE'])
             signatures['PANEL_NAME'].append(row['PANEL_NAME'])
             signatures['Tissue'].append(row['tissueid'])
-            for j in range(len(sig)):
-                signatures[f"Emb-{j+1}"].append(sig[j])
+            for j in range(1,len(sig)):
+                signatures[f"Emb-{j}"].append(sig[j])
 
 
 
@@ -82,42 +83,8 @@ for drug in (pbar:=tqdm.tqdm(pd.unique(data['treatmentid']))):
             logsignatures['PANEL_CODE'].append(row['PANEL_CODE'])
             logsignatures['PANEL_NAME'].append(row['PANEL_NAME'])
             logsignatures['Tissue'].append(row['tissueid'])
-            for j in range(len(logsig)):
-                logsignatures[f"Emb-{j+1}"].append(logsig[j])
-
-    # if not growth_mismatch:
-                
-    #     growth_curve = np.vstack( (
-    #             np.array(doses),
-    #             np.array(growth)
-    #     )).T
-        
-
-    #     # viability_curve = np.vstack((BASE_POINT,viability_curve))
-        
-    #     sig = iis.sig(growth_curve ,3)
-    #     s = iis.prepare(2 ,3,"S")
-    #     logsig = iis.logsig(growth_curve,s)
-
-    #     growth_signatures['treatmentid'].append(drug)
-    #     growth_signatures['PubChem.CID'].append(treatment_map[row['treatmentid']])
-    #     growth_signatures['Cell Line Name'].append(row["AnnotationDB.CellLine.Name"])
-    #     growth_signatures['PANEL_CODE'].append(row['PANEL_CODE'])
-    #     growth_signatures['PANEL_NAME'].append(row['PANEL_NAME'])
-    #     growth_signatures['Tissue'].append(row['tissueid'])
-    #     for j in range(len(sig)):
-    #         growth_signatures[f"Emb-{j+1}"].append(sig[j])
-
-
-
-    #     growth_logsignatures['treatmentid'].append(drug)
-    #     growth_logsignatures['PubChem.CID'].append(treatment_map[row['treatmentid']])
-    #     growth_logsignatures['Cell Line Name'].append(row["AnnotationDB.CellLine.Name"])
-    #     growth_logsignatures['PANEL_CODE'].append(row['PANEL_CODE'])
-    #     growth_logsignatures['PANEL_NAME'].append(row['PANEL_NAME'])
-    #     growth_logsignatures['Tissue'].append(row['tissueid'])
-    #     for j in range(len(logsig)):
-    #         growth_logsignatures[f"Emb-{j+1}"].append(logsig[j])
+            for j in range(1,len(logsig)):
+                logsignatures[f"Emb-{j}"].append(logsig[j])
 
 signatures = pd.DataFrame(signatures)
 logsignatures =pd.DataFrame(logsignatures)
@@ -125,8 +92,8 @@ logsignatures =pd.DataFrame(logsignatures)
 # growth_signatures = pd.DataFrame(growth_signatures)
 # growth_logsignatures = pd.DataFrame(growth_logsignatures)
 
-signatures.to_csv(dirs.RESULTS / "viability_signatures.csv")
-logsignatures.to_csv(dirs.RESULTS / "viability_log_signatures.csv")
+signatures.to_csv(dirs.PROCDATA / "signatures.csv")
+logsignatures.to_csv(dirs.PROCDATA/ "log_signatures.csv")
 
 # growth_signatures.to_csv(dirs.RESULTS / "growth_signatures.csv")
 # growth_logsignatures.to_csv(dirs.RESULTS / "growth_log_signatures.csv")

@@ -29,7 +29,7 @@ SUBSETS = {
 }
 
 
-KEEP_CODES = ['BRE','COL','LNS','SCL','OVA','PRO']
+KEEP_CODES = ['BRE','COL','LNS','SCL']#'OVA','PRO']
 reducer = umap.UMAP(random_state=42)
 
 for subset, cols in SUBSETS.items():
@@ -56,8 +56,10 @@ for subset, cols in SUBSETS.items():
     sns.move_legend(ax, "upper left", bbox_to_anchor=(1.02, 1))
     plt.title(f" Embeddings vs. Tissue")
     plt.tight_layout()
-    plt.show()
-sys.exit()
+    plt.savefig(dirs.RESULTS / f"{subset}_tissue_umap.png")
+    plt.close()
+
+
 colData = pd.read_csv(dirs.RAWDATA / "HDD/colData.tsv",
                       sep="\t",
                       usecols =  ["HDD.Compound.ID", "Pubchem.CID", "Mechanism.of.Action","ATC.Code"])
